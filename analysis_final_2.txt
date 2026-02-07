@@ -1,0 +1,71 @@
+Analyzing expscanner...                                         
+
+  error - The class 'GoogleSignIn' doesn't have an unnamed constructor - lib\data\repositories\auth_repository.dart:12:38 - new_with_undefined_constructor_default
+   info - Unnecessary use of double quotes - lib\data\repositories\auth_repository.dart:31:37 - prefer_single_quotes
+  error - The method 'signIn' isn't defined for the type 'GoogleSignIn' - lib\data\repositories\auth_repository.dart:59:67 - undefined_method
+   info - Uses 'await' on an instance of 'GoogleSignInAuthentication', which is not a subtype of 'Future' - lib\data\repositories\auth_repository.dart:69:53 - await_only_futures
+   info - Unnecessary use of double quotes - lib\data\repositories\auth_repository.dart:83:37 - prefer_single_quotes
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:78:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:84:52 - deprecated_member_use
+   info - Use interpolation to compose strings and values - lib\services\notification_service.dart:35:10 - prefer_interpolation_to_compose_strings
+   info - Unnecessary use of double quotes - lib\services\notification_service.dart:35:24 - prefer_single_quotes
+   info - Use interpolation to compose strings and values - lib\services\notification_service.dart:58:12 - prefer_interpolation_to_compose_strings
+   info - Unnecessary use of double quotes - lib\services\notification_service.dart:58:26 - prefer_single_quotes
+warning - Unused import: 'dart:io' - lib\services\ocr_service.dart:1:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\auth_screen.dart:73:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\auth_screen.dart:74:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\auth_screen.dart:127:68 - deprecated_member_use
+   info - Unnecessary use of double quotes - lib\ui\screens\auth_screen.dart:279:141 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\ui\screens\auth_screen.dart:291:107 - prefer_single_quotes
+warning - Unused import: 'dart:io' - lib\ui\screens\camera_screen.dart:1:8 - unused_import
+warning - The value of the local variable 'args' isn't used - lib\ui\screens\camera_screen.dart:82:35 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\camera_screen.dart:197:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\camera_screen.dart:208:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\camera_screen.dart:214:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\camera_screen.dart:261:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\camera_screen.dart:280:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\category_detail_screen.dart:104:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\category_detail_screen.dart:190:66 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\category_detail_screen.dart:196:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\category_detail_screen.dart:213:61 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\category_detail_screen.dart:234:79 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\category_detail_screen.dart:234:111 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\category_detail_screen.dart:274:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\home_screen.dart:34:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\home_screen.dart:35:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\home_screen.dart:103:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\home_screen.dart:113:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\home_screen.dart:176:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\home_screen.dart:218:47 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\ui\screens\home_screen.dart:252:11 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\ui\screens\home_screen.dart:253:20 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\ui\screens\home_screen.dart:255:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\ui\screens\home_screen.dart:257:24 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\home_screen.dart:286:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\home_screen.dart:311:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\product_detail_screen.dart:65:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\product_detail_screen.dart:67:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\product_detail_screen.dart:68:46 - deprecated_member_use
+warning - Unused import: 'package:expscanner/data/models/product.dart' - lib\ui\screens\product_list_screen.dart:4:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\product_list_screen.dart:99:35 - deprecated_member_use
+   info - Statements in an if should be enclosed in a block - lib\ui\screens\product_list_screen.dart:125:32 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\ui\screens\product_list_screen.dart:131:33 - curly_braces_in_flow_control_structures
+   info - Use 'const' with the constructor to improve performance - lib\ui\screens\product_list_screen.dart:177:11 - prefer_const_constructors
+warning - The value of the field '_error' isn't used - lib\ui\screens\result_screen.dart:28:11 - unused_field
+warning - The value of the field '_extractedText' isn't used - lib\ui\screens\result_screen.dart:30:10 - unused_field
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\result_screen.dart:197:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\result_screen.dart:219:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\result_screen.dart:328:22 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\result_screen.dart:330:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\result_screen.dart:355:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\result_screen.dart:378:28 - deprecated_member_use
+warning - The declaration '_buildDetailCard' isn't referenced - lib\ui\screens\result_screen.dart:405:10 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\splash_screen.dart:58:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\screens\splash_screen.dart:91:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\widgets\product_card.dart:42:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\widgets\product_card.dart:65:44 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\ui\widgets\product_card.dart:92:32 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\ui\widgets\product_card.dart:106:40 - deprecated_member_use
+warning - The declaration '_getConfidenceColor' isn't referenced - lib\ui\widgets\product_card.dart:126:9 - unused_element
+warning - Unused import: 'package:intl/intl.dart' - lib\utils\date_parser_util.dart:1:8 - unused_import
+

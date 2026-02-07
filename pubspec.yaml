@@ -1,0 +1,58 @@
+name: expscanner
+description: ExpireSensor - Smart product expiry date sensor and tracker
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # UI
+  cupertino_icons: ^1.0.6
+  
+  # State Management
+  provider: ^6.1.1
+  
+  # Camera & Image
+  camera: ^0.10.5+9
+  image_picker: ^1.0.7
+  
+  # OCR & Scanning
+  google_mlkit_text_recognition: ^0.13.1
+  google_mlkit_barcode_scanning: ^0.12.0
+  
+  # Local Storage
+  sqflite: ^2.3.2
+  path_provider: ^2.1.2
+  path: ^1.8.3
+  
+  # Notifications
+  flutter_local_notifications: ^17.0.0
+  timezone: ^0.9.2
+  
+  # Permissions
+  permission_handler: ^11.2.0
+  
+  # Utilities
+  intl: ^0.19.0
+  uuid: ^4.3.3
+  shared_preferences: ^2.2.2
+  image_cropper: ^11.0.0
+  http: ^1.2.1
+  firebase_core: ^4.4.0
+  firebase_auth: ^6.1.4
+  google_sign_in: 6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/

@@ -1,0 +1,179 @@
+Running Gradle task 'assembleDebug'...                          
+lib/data/repositories/product_repository.dart:2:8: Error: Error when reading 'lib/data/data/models/product.dart': The system cannot find the path specified
+import '../data/models/product.dart';
+       ^
+lib/data/repositories/product_repository.dart:3:8: Error: Error when reading 'lib/data/services/database_helper.dart': The system cannot find the path specified
+import '../services/database_helper.dart';
+       ^
+lib/data/repositories/product_repository.dart:4:8: Error: Error when reading 'lib/data/services/notification_service.dart': The system cannot find the path specified
+import '../services/notification_service.dart';
+       ^
+lib/data/repositories/product_repository.dart:5:8: Error: Error when reading 'lib/data/main.dart': The system cannot find the file specified
+import '../main.dart';
+       ^
+lib/ui/screens/home_screen.dart:3:8: Error: Error when reading 'lib/ui/data/repositories/product_repository.dart': The system cannot find the path specified
+import '../data/repositories/product_repository.dart';
+       ^
+lib/ui/screens/home_screen.dart:6:8: Error: Error when reading 'lib/ui/ui/widgets/product_card.dart': The system cannot find the path specified
+import '../ui/widgets/product_card.dart';
+       ^
+lib/data/repositories/product_repository.dart:8:9: Error: Type 'DatabaseHelper' not found.
+  final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+        ^^^^^^^^^^^^^^
+lib/data/repositories/product_repository.dart:9:8: Error: Type 'Product' not found.
+  List<Product> _products = [];
+       ^^^^^^^
+lib/data/repositories/product_repository.dart:12:8: Error: Type 'Product' not found.
+  List<Product> get products => _products;
+       ^^^^^^^
+lib/data/repositories/product_repository.dart:16:8: Error: Type 'Product' not found.
+  List<Product> get productsByExpiry {
+       ^^^^^^^
+lib/data/repositories/product_repository.dart:23:8: Error: Type 'Product' not found.
+  List<Product> get expiredProducts {
+       ^^^^^^^
+lib/data/repositories/product_repository.dart:28:8: Error: Type 'Product' not found.
+  List<Product> get expiringSoonProducts {
+       ^^^^^^^
+lib/data/repositories/product_repository.dart:33:8: Error: Type 'Product' not found.
+  List<Product> get activeProducts {
+       ^^^^^^^
+lib/data/repositories/product_repository.dart:51:27: Error: Type 'Product' not found.
+  Future<void> addProduct(Product product) async {
+                          ^^^^^^^
+lib/data/repositories/product_repository.dart:69:30: Error: Type 'Product' not found.
+  Future<void> updateProduct(Product product) async {
+                             ^^^^^^^
+lib/ui/screens/home_screen.dart:178:49: Error: Type 'ProductRepository' not found.
+  Widget _buildStatsCards(BuildContext context, ProductRepository repository) {
+                                                ^^^^^^^^^^^^^^^^^
+lib/main.dart:52:22: Error: The argument type 'CardTheme' can't be assigned to the parameter type 'CardThemeData?'.
+ - 'CardTheme' is from 'package:flutter/src/material/card_theme.dart' ('/C:/FlutterSDK/flutter/packages/flutter/lib/src/material/card_theme.dart').
+ - 'CardThemeData' is from 'package:flutter/src/material/card_theme.dart' ('/C:/FlutterSDK/flutter/packages/flutter/lib/src/material/card_theme.dart').
+          cardTheme: CardTheme(
+                     ^
+lib/data/repositories/product_repository.dart:8:9: Error: 'DatabaseHelper' isn't a type.
+  final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+        ^^^^^^^^^^^^^^
+lib/data/repositories/product_repository.dart:8:36: Error: Undefined name 'DatabaseHelper'.
+  final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+                                   ^^^^^^^^^^^^^^
+lib/data/repositories/product_repository.dart:9:8: Error: 'Product' isn't a type.
+  List<Product> _products = [];
+       ^^^^^^^
+lib/data/repositories/product_repository.dart:17:25: Error: 'Product' isn't a type.
+    final sorted = List<Product>.from(_products);
+                        ^^^^^^^
+lib/data/repositories/product_repository.dart:18:29: Error: The getter 'expiryDate' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'expiryDate'.
+    sorted.sort((a, b) => a.expiryDate.compareTo(b.expiryDate));
+                            ^^^^^^^^^^
+lib/data/repositories/product_repository.dart:18:52: Error: The getter 'expiryDate' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'expiryDate'.
+    sorted.sort((a, b) => a.expiryDate.compareTo(b.expiryDate));
+                                                   ^^^^^^^^^^
+lib/data/repositories/product_repository.dart:24:37: Error: The getter 'isExpired' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'isExpired'.
+    return _products.where((p) => p.isExpired).toList();
+                                    ^^^^^^^^^
+lib/data/repositories/product_repository.dart:29:37: Error: The getter 'isExpiringSoon' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'isExpiringSoon'.
+    return _products.where((p) => p.isExpiringSoon).toList();
+                                    ^^^^^^^^^^^^^^
+lib/data/repositories/product_repository.dart:34:38: Error: The getter 'isExpired' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'isExpired'.
+    return _products.where((p) => !p.isExpired).toList();
+                                     ^^^^^^^^^
+lib/data/repositories/product_repository.dart:51:27: Error: 'Product' isn't a type.
+  Future<void> addProduct(Product product) async {
+                          ^^^^^^^
+lib/data/repositories/product_repository.dart:57:13: Error: The getter 'NotificationService' isn't defined for the type 'ProductRepository'.
+ - 'ProductRepository' is from 'package:expscanner/data/repositories/product_repository.dart' ('lib/data/repositories/product_repository.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'NotificationService'.
+      await NotificationService.scheduleExpiryNotification(
+            ^^^^^^^^^^^^^^^^^^^
+lib/data/repositories/product_repository.dart:59:30: Error: The getter 'flutterLocalNotificationsPlugin' isn't defined for the type 'ProductRepository'.
+ - 'ProductRepository' is from 'package:expscanner/data/repositories/product_repository.dart' ('lib/data/repositories/product_repository.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'flutterLocalNotificationsPlugin'.
+        notificationsPlugin: flutterLocalNotificationsPlugin,
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/data/repositories/product_repository.dart:69:30: Error: 'Product' isn't a type.
+  Future<void> updateProduct(Product product) async {
+                             ^^^^^^^
+lib/data/repositories/product_repository.dart:75:15: Error: The getter 'NotificationService' isn't defined for the type 'ProductRepository'.
+ - 'ProductRepository' is from 'package:expscanner/data/repositories/product_repository.dart' ('lib/data/repositories/product_repository.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'NotificationService'.
+        await NotificationService.cancelNotification(
+              ^^^^^^^^^^^^^^^^^^^
+lib/data/repositories/product_repository.dart:77:32: Error: The getter 'flutterLocalNotificationsPlugin' isn't defined for the type 'ProductRepository'.
+ - 'ProductRepository' is from 'package:expscanner/data/repositories/product_repository.dart' ('lib/data/repositories/product_repository.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'flutterLocalNotificationsPlugin'.
+          notificationsPlugin: flutterLocalNotificationsPlugin,
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/data/repositories/product_repository.dart:79:15: Error: The getter 'NotificationService' isn't defined for the type 'ProductRepository'.
+ - 'ProductRepository' is from 'package:expscanner/data/repositories/product_repository.dart' ('lib/data/repositories/product_repository.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'NotificationService'.
+        await NotificationService.scheduleExpiryNotification(
+              ^^^^^^^^^^^^^^^^^^^
+lib/data/repositories/product_repository.dart:81:32: Error: The getter 'flutterLocalNotificationsPlugin' isn't defined for the type 'ProductRepository'.
+ - 'ProductRepository' is from 'package:expscanner/data/repositories/product_repository.dart' ('lib/data/repositories/product_repository.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'flutterLocalNotificationsPlugin'.
+          notificationsPlugin: flutterLocalNotificationsPlugin,
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/data/repositories/product_repository.dart:97:13: Error: The getter 'NotificationService' isn't defined for the type 'ProductRepository'.
+ - 'ProductRepository' is from 'package:expscanner/data/repositories/product_repository.dart' ('lib/data/repositories/product_repository.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'NotificationService'.
+      await NotificationService.cancelNotification(
+            ^^^^^^^^^^^^^^^^^^^
+lib/data/repositories/product_repository.dart:99:30: Error: The getter 'flutterLocalNotificationsPlugin' isn't defined for the type 'ProductRepository'.
+ - 'ProductRepository' is from 'package:expscanner/data/repositories/product_repository.dart' ('lib/data/repositories/product_repository.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'flutterLocalNotificationsPlugin'.
+        notificationsPlugin: flutterLocalNotificationsPlugin,
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/ui/screens/home_screen.dart:21:20: Error: 'ProductRepository' isn't a type.
+      context.read<ProductRepository>().loadProducts();
+                   ^^^^^^^^^^^^^^^^^
+lib/ui/screens/home_screen.dart:101:21: Error: 'ProductRepository' isn't a type.
+    return Consumer<ProductRepository>(
+                    ^^^^^^^^^^^^^^^^^
+lib/ui/screens/home_screen.dart:103:41: Error: The getter 'expiringSoonProducts' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'expiringSoonProducts'.
+        final expiringSoon = repository.expiringSoonProducts;
+                                        ^^^^^^^^^^^^^^^^^^^^
+lib/ui/screens/home_screen.dart:104:43: Error: The getter 'activeProducts' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'activeProducts'.
+        final activeProducts = repository.activeProducts;
+                                          ^^^^^^^^^^^^^^
+lib/ui/screens/home_screen.dart:129:30: Error: The method 'ProductCard' isn't defined for the type '_HomeScreenState'.
+ - '_HomeScreenState' is from 'package:expscanner/ui/screens/home_screen.dart' ('lib/ui/screens/home_screen.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'ProductCard'.
+                      child: ProductCard(product: product),
+                             ^^^^^^^^^^^
+lib/ui/screens/home_screen.dart:178:49: Error: 'ProductRepository' isn't a type.
+  Widget _buildStatsCards(BuildContext context, ProductRepository repository) {
+                                                ^^^^^^^^^^^^^^^^^
+Target kernel_snapshot_program failed: Exception
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileFlutterBuildDebug'.
+> Process 'command 'C:\FlutterSDK\flutter\bin\flutter.bat'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 12s
+Running Gradle task 'assembleDebug'...                             12.8s
+Gradle task assembleDebug failed with exit code 1

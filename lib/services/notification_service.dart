@@ -1,0 +1,138 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest_all.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
+import '../data/models/product.dart';
+
+class NotificationService {
+  static final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
+
+  static Future<void> initialize() async {
+    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const initSettings = InitializationSettings(android: androidSettings);
+
+    await _notificationsPlugin.initialize(
+      initSettings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) async {
+        // Handle notification tap
+      },
+    );
+
+    tz.initializeTimeZones();
+
+    await _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.requestNotificationsPermission();
+  }
+
+  // --- 1. Schedule Multiple Alerts (Simulating continuous reminders) ---
+  static Future<void> scheduleExpiryNotification({
+    required Product product,
+  }) async {
+    final now = DateTime.now();
+    final expiry = product.expiryDate;
+
+    // A. 3 Days Before (Warning)
+    final threeDaysBefore = expiry.subtract(const Duration(days: 3));
+    if (threeDaysBefore.isAfter(now)) {
+      await _scheduleSingle(
+        _notificationsPlugin,
+        (product.id! + "_3day").hashCode,
+        'Expiring Soon: ${product.name}',
+        'Use ${product.name} within 3 days!',
+        threeDaysBefore,
+      );
+    }
+
+    // B. DAY OF EXPIRY - "Every 3 hours" Request
+    // We will schedule 5 alerts for the expiry day: 8am, 11am, 2pm, 5pm, 8pm
+    final times = [8, 11, 14, 17, 20];
+
+    for (int hour in times) {
+       final alertTime = DateTime(expiry.year, expiry.month, expiry.day, hour, 0);
+
+       if (alertTime.isAfter(now)) {
+          await _scheduleSingle(
+            _notificationsPlugin,
+            (product.id! + "_$hour").hashCode,
+            'URGENT: ${product.name} Expires Today!',
+            'Consume ${product.name} NOW before it goes bad! (Reminder)',
+            alertTime,
+          );
+       }
+    }
+  }
+
+  static Future<void> _scheduleSingle(
+    FlutterLocalNotificationsPlugin plugin,
+    int id,
+    String title,
+    String body,
+    DateTime scheduledDate,
+  ) async {
+    try {
+      await plugin.zonedSchedule(
+        id,
+        title,
+        body,
+        tz.TZDateTime.from(scheduledDate, tz.local),
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'expiry_channel',
+            'Expiry Alerts',
+            channelDescription: 'Crucial expiry notifications',
+            importance: Importance.max,
+            priority: Priority.high,
+            icon: '@mipmap/ic_launcher',
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    } catch (e) {
+      // Handle scheduling error (e.g., date in past)
+    }
+  }
+
+  // --- 2. Welcome "Email" Notification ---
+  static Future<void> showWelcomeNotification(String userName) async {
+    await showImmediateNotification(
+      title: 'Welcome to ExpireSensor, $userName! 👋',
+      body: 'We will notify you via this app about expiring products (Email simulation enabled).',
+      notificationsPlugin: _notificationsPlugin,
+    );
+  }
+
+  static Future<void> cancelNotification({
+    required String productId,
+  }) async {
+    // Cancel all possible ID variants
+    await _notificationsPlugin.cancel((productId + "_3day").hashCode);
+    for (int h in [8, 11, 14, 17, 20]) {
+       await _notificationsPlugin.cancel((productId + "_$h").hashCode);
+    }
+  }
+
+  static Future<void> showImmediateNotification({
+    required String title,
+    required String body,
+    required FlutterLocalNotificationsPlugin notificationsPlugin,
+  }) async {
+    const androidDetails = AndroidNotificationDetails(
+      'general',
+      'General Notifications',
+      channelDescription: 'General app notifications',
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+      icon: '@mipmap/ic_launcher',
+    );
+
+    await notificationsPlugin.show(
+      DateTime.now().millisecond,
+      title,
+      body,
+      const NotificationDetails(android: androidDetails),
+    );
+  }
+}

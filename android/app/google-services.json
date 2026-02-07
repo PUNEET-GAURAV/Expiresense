@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "176122636800",
+    "project_id": "expiresensor",
+    "storage_bucket": "expiresensor.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:176122636800:android:67f03e04718f66ff2bc6e5",
+        "android_client_info": {
+          "package_name": "com.example.expscanner"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "176122636800-ende4qrct917fce1jkgien609n2ll46v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.expscanner",
+            "certificate_hash": "5e6c3001631e03581502bf451486e0cddbf5e814"
+          }
+        },
+        {
+          "client_id": "176122636800-hd9foorhba1nv5r2j6rk9rlip208uf8l.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIKw_tjFtN2gnhhvn25AHXtzjCDPmfga0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "176122636800-hd9foorhba1nv5r2j6rk9rlip208uf8l.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

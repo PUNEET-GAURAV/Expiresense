@@ -1,0 +1,36 @@
+Launching lib\main.dart on A001 in debug mode...
+Running Gradle task 'assembleDebug'...                          
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:cleanMergeDebugAssets'.
+> java.io.IOException: Unable to delete directory 'C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets'
+    Failed to delete some children. This might happen because a process has files open or has its working directory set in the target directory.
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\flutter_assets\fonts
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\flutter_assets\packages\cupertino_icons\assets
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\flutter_assets\packages\cupertino_icons
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\flutter_assets\packages
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\flutter_assets\shaders
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\flutter_assets
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\mlkit-google-ocr-models\aksara
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\mlkit-google-ocr-models\gocr\gocr_models\line_recognition_legacy_mobile\Latn_ctc\optical\assets.extra
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\mlkit-google-ocr-models\gocr\gocr_models\line_recognition_legacy_mobile\Latn_ctc\optical
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\mlkit-google-ocr-models\gocr\gocr_models\line_recognition_legacy_mobile\Latn_ctc
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\mlkit-google-ocr-models\gocr\gocr_models\line_recognition_legacy_mobile
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\mlkit-google-ocr-models\gocr\gocr_models
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\mlkit-google-ocr-models\gocr\layout\line_clustering_custom_ops
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\mlkit-google-ocr-models\gocr\layout\line_splitting_custom_ops
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\mlkit-google-ocr-models\gocr\layout
+    - C:\Users\alexa\OneDrive\Desktop\expscanner\build\app\intermediates\assets\debug\mergeDebugAssets\mlkit-google-ocr-models\gocr
+    - and more ...
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 11s
+Running Gradle task 'assembleDebug'...                             11.8s
+Error: Gradle task assembleDebug failed with exit code 1
