@@ -29,7 +29,7 @@ echo [4/4] PUSHING TO GITHUB...
 echo IMPORTANT: A window will pop up. 
 echo Select 'Sign in with your browser' when asked.
 echo.
-"%GIT_PATH%" push -u origin master --force
+"%GIT_PATH%" push -u origin main --force
 
 if %ERRORLEVEL% equ 0 (
     echo.
