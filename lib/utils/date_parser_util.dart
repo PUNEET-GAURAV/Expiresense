@@ -4,11 +4,15 @@ class DateParserResult {
   final DateTime? date;
   final double confidence;
   final String matchedText;
+  final double? mrp;
+  final String? mrpText;
 
   DateParserResult({
     this.date,
     required this.confidence,
     required this.matchedText,
+    this.mrp,
+    this.mrpText,
   });
 }
 
@@ -17,25 +21,64 @@ class DateParserUtil {
   static const List<String> expiryKeywords = [
     'exp', 'expiry', 'expires', 'expiration', 'expire',
     'best before', 'best by', 'use by', 'use before',
-    'bb', 'mfg', 'mfd', 'manufactured',
+    'bb', 'bbe', 'mfg', 'mfd', 'manufactured', 'pkd',
     'valid until', 'valid till', 'validity',
+    'best before date', 'use by date',
   ];
 
-  // Date format patterns
+  // MRP/Price keywords (Indian products)
+  static const List<String> priceKeywords = [
+    'mrp', 'price', 'rs', 'inr', '₹', 'rupees',
+  ];
+
+  // COMPREHENSIVE Date format patterns - supporting ALL formats including dotted
   static final List<RegExp> datePatterns = [
-    // DD/MM/YYYY, DD.MM.YYYY, DD-MM-YYYY
+    // DD/MM/YYYY with any separator (/, -, ., space)
     RegExp(r'\b(\d{1,2})[\/\-\.\s](\d{1,2})[\/\-\.\s](\d{4})\b'),
-    // DD/MM/YY, DD.MM.YY, DD-MM-YY
+    // DD/MM/YY with any separator
     RegExp(r'\b(\d{1,2})[\/\-\.\s](\d{1,2})[\/\-\.\s](\d{2})\b'),
     // MM/YYYY (Month/Year)
     RegExp(r'\b(\d{1,2})[\/\-\.\s](\d{4})\b'),
     // MM/YY (Month/Year)
     RegExp(r'\b(\d{1,2})[\/\-\.\s](\d{2})\b'),
-    // DDMMYY or DDMMYYYY (Raw numbers)
+    // Printed dates: "25 DEC 25", "15 JAN 26", "25DEC25"
+    RegExp(r'\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(\d{2,4})\b', caseSensitive: false),
+    // Compact format: "DEC25", "JAN26", "DEC 25"
+    RegExp(r'\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(\d{2,4})\b', caseSensitive: false),
+    // Date after keyword: "EXP: 12/25", "BB: 01/26", "EXP 12.25"
+    RegExp(r'(exp|bb|expiry|best before)[\s:]*(\d{1,2})[\/\-\.](\d{2,4})\b', caseSensitive: false),
+    // DDMMYY or DDMMYYYY (Raw numbers like 251225)
     RegExp(r'\b(\d{6,8})\b'),
-    // Common Month Name Formats
-    RegExp(r'\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-\.]*(\d{1,2})?[\s\-\.,]*(\d{2,4})\b', caseSensitive: false),
+    // Month name first: "JAN 25 2026", "DEC 15 25"
+    RegExp(r'\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-\.]*(\d{1,2})[\s\-\.,]*(\d{2,4})\b', caseSensitive: false),
+    // Day first: "25 JAN 2026", "15-DEC-25"
     RegExp(r'\b(\d{1,2})[\s\-\.]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-\.]*(\d{2,4})\b', caseSensitive: false),
+    // YYYY-MM-DD (ISO format)
+    RegExp(r'\b(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})\b'),
+    // Dotted format specifically: "25.12.2024", "15.01.26"
+    RegExp(r'\b(\d{1,2})\.(\d{1,2})\.(\d{2,4})\b'),
+    // Spaced dotted/light text: "2 5 . 1 2 . 2 4", "25 . 12 . 2024"
+    RegExp(r'\b(\d{1,2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{2,4})\b'),
+    // Spaced numbers (Common in dot-matrix printers): "25 12 24" -> treated as date if context matches
+    RegExp(r'\b(\d{2})\s+(\d{2})\s+(\d{2,4})\b'),
+    // Use/Best Before explicit: "Use Before 25 12 24"
+    RegExp(r'(use before|best before|use by|bb|bbe)[\s:]*(\d{1,2})[\/\-\.\s](\d{1,2})[\/\-\.\s](\d{2,4})\b', caseSensitive: false),
+    // EXP + Alphanumeric: "EXP 25 DEC 25"
+    RegExp(r'(exp|bb|expiry|best before|use by)[\s:]*(\d{1,2})[\s\-\.]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-\.]*(\d{2,4})\b', caseSensitive: false),
+  ];
+
+  // MRP/Price patterns - common on Indian products
+  static final List<RegExp> mrpPatterns = [
+    // MRP: Rs. 150, MRP: ₹150, MRP 150, M.R.P: 150
+    RegExp(r'm\.?r\.?p\.?[\s:]*(?:rs\.?|₹)?\s*(\d+(?:\.\d{1,2})?)', caseSensitive: false),
+    // Rs. 150, Rs 150, ₹ 150
+    RegExp(r'(?:rs\.?|₹)\s*(\d+(?:\.\d{1,2})?)', caseSensitive: false),
+    // Price: 150
+    RegExp(r'price[\s:]*(\d+(?:\.\d{1,2})?)', caseSensitive: false),
+    // Just numbers with currency (₹150.00)
+    RegExp(r'₹\s*(\d+(?:\.\d{1,2})?)\b'),
+    // INR 150, Rs/-150
+    RegExp(r'(?:inr|rs)[\/\-\s]*(\d+(?:\.\d{1,2})?)', caseSensitive: false),
   ];
 
   static final Map<String, int> monthMap = {
@@ -54,17 +97,53 @@ class DateParserUtil {
   };
 
   static String _cleanOcrText(String text) {
-    // Correct common OCR character misreads in what should be numeric/date parts
+    // Correct common OCR character misreads
     return text
         .replaceAll('O', '0')
         .replaceAll('o', '0')
+        .replaceAll('Q', '0')
+        .replaceAll('D', '0') // Sometimes D is read as 0
         .replaceAll('I', '1')
         .replaceAll('l', '1')
+        .replaceAll('i', '1')
+        .replaceAll('|', '1')
+        .replaceAll('S', '5')
+        .replaceAll('Z', '2')
+        .replaceAll('B', '8')
+        // Clean up dotted text spacing (e.g. "2 5 . 1 2 . 2 4" -> "25.12.24")
+        .replaceAllMapped(RegExp(r'(\d)\s+(\d)'), (match) => '${match.group(1)}${match.group(2)}') // Merge split digits
+        .replaceAllMapped(RegExp(r'\s+\.\s+'), (match) => '.') // Fix spaced dots
+        .replaceAllMapped(RegExp(r'(\d)\s*\.\s*(\d)'), (match) => '${match.group(1)}.${match.group(2)}') // Ensure compact dots
+        .replaceAll('!', '1')
         .replaceAll('S', '5')
         .replaceAll('s', '5')
         .replaceAll('B', '8')
         .replaceAll('Z', '2')
-        .replaceAll('z', '2');
+        .replaceAll('z', '2')
+        .replaceAll('G', '6')
+        .replaceAll('b', '6')
+        .replaceAll('T', '7');
+  }
+
+  // Extract MRP from text
+  static double? extractMRP(String text) {
+    final lowerText = text.toLowerCase();
+    
+    for (final pattern in mrpPatterns) {
+      final matches = pattern.allMatches(lowerText);
+      for (final match in matches) {
+        if (match.groupCount >= 1) {
+          final priceStr = match.group(1);
+          if (priceStr != null) {
+            final price = double.tryParse(priceStr);
+            if (price != null && price > 0 && price < 100000) { // Reasonable price range
+              return price;
+            }
+          }
+        }
+      }
+    }
+    return null;
   }
 
   static DateParserResult parseExpiryDate(String text) {
@@ -74,20 +153,27 @@ class DateParserUtil {
     // 2. Try with cleaned text (OCR fixes)
     var cleanedResult = _parse(_cleanOcrText(text));
     
+    // 3. Extract MRP from both original and cleaned text
+    final mrp = extractMRP(text) ?? extractMRP(_cleanOcrText(text));
+    
     // Combine and find best candidates
     List<DateParserResult> allCandidates = [];
     if (result.date != null) allCandidates.add(result);
     if (cleanedResult.date != null) allCandidates.add(cleanedResult);
 
     if (allCandidates.isEmpty) {
-      return DateParserResult(confidence: 0.0, matchedText: '');
+      return DateParserResult(
+        confidence: 0.0, 
+        matchedText: '',
+        mrp: mrp,
+        mrpText: mrp != null ? '₹${mrp.toStringAsFixed(2)}' : null,
+      );
     }
 
     // Sort by confidence
     allCandidates.sort((a, b) => b.confidence.compareTo(a.confidence));
     
-    // Heuristic: If we have multiple dates, the Expiry date is almost always the LATER one.
-    // Except if one explicitly has an EXP keyword.
+    // Heuristic: If we have multiple dates, the Expiry date is almost always the LATER one
     DateTime? bestDate = allCandidates.first.date;
     double bestConfidence = allCandidates.first.confidence;
     String bestText = allCandidates.first.matchedText;
@@ -96,7 +182,6 @@ class DateParserUtil {
     List<DateTime> foundDates = _findAllDates(text);
     if (foundDates.length > 1) {
       foundDates.sort(); // Sort chronological
-      // If the latest date is reasonable, it's likely the expiry even if confidence was lower on its match
       final latest = foundDates.last;
       final now = DateTime.now();
       if (latest.isAfter(now)) {
@@ -109,6 +194,8 @@ class DateParserUtil {
       date: bestDate,
       confidence: bestConfidence,
       matchedText: bestText,
+      mrp: mrp,
+      mrpText: mrp != null ? '₹${mrp.toStringAsFixed(2)}' : null,
     );
   }
 
@@ -139,6 +226,11 @@ class DateParserUtil {
       
       // Check if line contains expiry keywords
       bool hasExpiryKeyword = expiryKeywords.any((keyword) => line.contains(keyword));
+      
+      // Check previous line for keyword (e.g. Line 1: EXP, Line 2: 25/12/25)
+      if (!hasExpiryKeyword && i > 0) {
+        hasExpiryKeyword = expiryKeywords.any((keyword) => lines[i-1].contains(keyword));
+      }
       
       // Try each date pattern
       bool foundStandardMatch = false;
@@ -179,7 +271,7 @@ class DateParserUtil {
   static DateParserResult? _parseMatch(Match match, String line, bool hasKeyword) {
     try {
       DateTime? date;
-      double confidence = hasKeyword ? 0.8 : 0.5;
+      double confidence = hasKeyword ? 0.85 : 0.6;
       final matchedText = match.group(0) ?? '';
 
       // Date parsing logic
@@ -193,16 +285,19 @@ class DateParserUtil {
           int? day, month, year;
           
           // Check if g1 or g2 is a month name
-          if (monthMap.containsKey(g1.toLowerCase().substring(0, 3))) {
-            month = monthMap[g1.toLowerCase().substring(0, 3)];
+          final g1Lower = g1.toLowerCase();
+          final g2Lower = g2.toLowerCase();
+          
+          if (g1Lower.length >= 3 && monthMap.containsKey(g1Lower.substring(0, 3))) {
+            month = monthMap[g1Lower.substring(0, 3)];
             day = int.tryParse(g2);
             year = int.tryParse(g3);
-          } else if (monthMap.containsKey(g2.toLowerCase().substring(0, 3))) {
-            month = monthMap[g2.toLowerCase().substring(0, 3)];
+          } else if (g2Lower.length >= 3 && monthMap.containsKey(g2Lower.substring(0, 3))) {
+            month = monthMap[g2Lower.substring(0, 3)];
             day = int.tryParse(g1);
             year = int.tryParse(g3);
           } else {
-            // Numeric DD/MM/YYYY
+            // Numeric DD/MM/YYYY or DD.MM.YYYY
             day = int.tryParse(g1);
             month = int.tryParse(g2);
             year = int.tryParse(g3);
@@ -210,51 +305,67 @@ class DateParserUtil {
 
           if (day != null && month != null && year != null) {
             if (year < 100) year += 2000;
-            if (month <= 12 && day <= 31) {
-              date = DateTime(year, month, day);
+            if (month <= 12 && day <= 31 && month > 0 && day > 0) {
+              try {
+                date = DateTime(year, month, day);
+                confidence += 0.1; // Boost for valid date
+              } catch (e) {
+                return null;
+              }
             }
           }
         }
       } else if (match.groupCount == 1) {
-        // Raw numbers like 25122025
+        // Raw numbers like 251225 or 25122025
         final val = match.group(0)!;
         if (val.length == 6) {
           final d = int.tryParse(val.substring(0, 2));
           final m = int.tryParse(val.substring(2, 4));
           final y = int.tryParse(val.substring(4, 6));
-          if (d != null && m != null && y != null && m <= 12 && d <= 31) {
-            date = DateTime(2000 + y, m, d);
+          if (d != null && m != null && y != null && m <= 12 && d <= 31 && m > 0 && d > 0) {
+            try {
+              date = DateTime(2000 + y, m, d);
+            } catch (e) {
+              return null;
+            }
           }
         } else if (val.length == 8) {
           final d = int.tryParse(val.substring(0, 2));
           final m = int.tryParse(val.substring(2, 4));
           final y = int.tryParse(val.substring(4, 8));
-          if (d != null && m != null && y != null && m <= 12 && d <= 31) {
-            date = DateTime(y, m, d);
+          if (d != null && m != null && y != null && m <= 12 && d <= 31 && m > 0 && d > 0) {
+            try {
+              date = DateTime(y, m, d);
+            } catch (e) {
+              return null;
+            }
           }
         }
       } else if (match.groupCount == 2) {
-        // Cases like MM/YYYY or Month YYYY
+        // Cases like MM/YYYY, MM/YY or Month YYYY
         final g1 = match.group(1)!;
         final g2 = match.group(2)!;
         int? month, year;
         
-        if (monthMap.containsKey(g1.toLowerCase().substring(0, 3))) {
-          month = monthMap[g1.toLowerCase().substring(0, 3)];
+        final g1Lower = g1.toLowerCase();
+        if (g1Lower.length >= 3 && monthMap.containsKey(g1Lower.substring(0, 3))) {
+          month = monthMap[g1Lower.substring(0, 3)];
           year = int.tryParse(g2);
         } else {
           month = int.tryParse(g1);
           year = int.tryParse(g2);
         }
 
-        if (month != null && year != null && month <= 12) {
+        if (month != null && year != null && month <= 12 && month > 0) {
           if (year < 100) year += 2000;
-          date = DateTime(year, month + 1, 0); // Last day of month
+          try {
+            date = DateTime(year, month + 1, 0); // Last day of month
+          } catch (e) {
+            return null;
+          }
         }
       }
 
-      // pattern 3-4: MM/YYYY etc... (existing logic)
-      
       // Handle Relative Date Patterns (e.g., "Best before 6 months" or "40 days")
       if (date == null) {
         date = _parseRelativeDate(line);
@@ -277,7 +388,7 @@ class DateParserUtil {
 
         // Boost confidence if date is in near future (typical for products)
         if (date.isAfter(now) && date.isBefore(now.add(const Duration(days: 365 * 3)))) {
-          confidence = (confidence * 1.1).clamp(0.0, 1.0);
+          confidence = (confidence * 1.15).clamp(0.0, 1.0);
         }
 
         return DateParserResult(
@@ -309,7 +420,6 @@ class DateParserUtil {
         if (unit.contains('day')) {
           return now.add(Duration(days: value));
         } else if (unit.contains('month')) {
-          // Approximate month as 30 days
           return now.add(Duration(days: value * 30));
         } else if (unit.contains('year')) {
           return now.add(Duration(days: value * 365));
@@ -332,7 +442,9 @@ class DateParserUtil {
           final day = dayMatch != null ? int.parse(dayMatch.group(0)!) : 1;
           
           try {
-            return DateTime(year, entry.value, day);
+            if (day <= 31 && day > 0) {
+              return DateTime(year, entry.value, day);
+            }
           } catch (e) {
             return null;
           }

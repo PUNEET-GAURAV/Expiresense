@@ -441,5 +441,11 @@ class DatabaseHelper {
     );
     return ngo.id;
   }
+
+  // Public method to insert sample NGOs
+  Future<void> insertSampleNGOsPublic() async {
+    final db = await database;
+    await _insertSampleNGOs(db);
+  }
 }
 

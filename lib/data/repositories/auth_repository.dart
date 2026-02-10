@@ -123,4 +123,63 @@ class AuthRepository extends ChangeNotifier {
       debugPrint('Logout error: $e');
     }
   }
+
+  // Phone Login (simulated - for demo purposes)
+  Future<void> loginWithPhone(String phone) async {
+    _isLoading = true;
+    notifyListeners();
+    
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userJson = prefs.getString('user_profile');
+      
+      if (userJson != null) {
+        final Map<String, dynamic> userMap = json.decode(userJson);
+        _userProfile = UserProfile.fromMap(userMap);
+      } else {
+        // If no existing profile, create a new one with phone
+        _userProfile = UserProfile(
+          name: 'User',
+          id: '+91$phone',
+          profilePicturePath: null,
+          isLoggedIn: true,
+        );
+        await prefs.setString('user_profile', json.encode(_userProfile!.toMap()));
+      }
+      
+      NotificationService.showWelcomeNotification(_userProfile!.name);
+    } catch (e) {
+      debugPrint('Phone login error: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  // Phone Signup
+  Future<void> signUpWithPhone(String name, String phone) async {
+    _isLoading = true;
+    notifyListeners();
+    
+    try {
+      final profile = UserProfile(
+        name: name,
+        id: '+91$phone',
+        profilePicturePath: null,
+        isLoggedIn: true,
+      );
+      
+      _userProfile = profile;
+      
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('user_profile', json.encode(profile.toMap()));
+      
+      NotificationService.showWelcomeNotification(name);
+    } catch (e) {
+      debugPrint('Phone signup error: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 }

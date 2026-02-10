@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:flutter_timezone/flutter_timezone.dart';
 import '../data/models/product.dart';
 
 class NotificationService {
@@ -18,11 +20,24 @@ class NotificationService {
     );
 
     tz.initializeTimeZones();
+    final String timeZoneName = await FlutterTimezone.getLocalTimezone();
+    try {
+      tz.setLocalLocation(tz.getLocation(timeZoneName));
+    } catch (e) {
+      debugPrint('Failed to set local timezone: $e');
+      // Fallback or default usage
+    }
 
     await _notificationsPlugin
         .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>()
         ?.requestNotificationsPermission();
+    
+    // Request Exact Alarm permission (Android 12+)
+    await _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.requestExactAlarmsPermission();
   }
 
   // --- 1. Schedule Multiple Alerts (Simulating continuous reminders) ---
@@ -61,6 +76,87 @@ class NotificationService {
           );
        }
     }
+  }
+
+  // --- Medicine Reminder ---
+  static Future<void> scheduleMedicineReminder({
+    required int id,
+    required String medicineName,
+    required String dosage,
+    required TimeOfDay time,
+  }) async {
+    final now = DateTime.now();
+    var scheduledDate = DateTime(now.year, now.month, now.day, time.hour, time.minute);
+    
+    // If time is in the past today, schedule for tomorrow
+    if (scheduledDate.isBefore(now)) {
+      scheduledDate = scheduledDate.add(const Duration(days: 1));
+    }
+    
+    debugPrint('🔔 Scheduling Medicine Reminder for: $scheduledDate (ID: $id)');
+
+    try {
+      await _notificationsPlugin.zonedSchedule(
+        id,
+        '💊 Medicine Reminder: $medicineName',
+        'Time to take $dosage of $medicineName',
+        tz.TZDateTime.from(scheduledDate, tz.local),
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'medicine_reminders_v2', 
+            'Medicine Reminders (Alarm)',
+            channelDescription: 'High priority medicine alarms',
+            importance: Importance.max,
+            priority: Priority.max, // Max priority
+            icon: '@mipmap/ic_launcher',
+            enableVibration: true,
+            playSound: true,
+            audioAttributesUsage: AudioAttributesUsage.alarm,
+            category: AndroidNotificationCategory.alarm,
+            fullScreenIntent: true,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.alarmClock, // Force Alarm Clock Mode
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+      debugPrint('✅ Medicine Reminder Scheduled Successfully');
+    } catch (e) {
+      debugPrint('❌ Medicine reminder scheduling error: $e');
+    }
+  }
+
+  // --- Show immediate medicine reminder (for testing) ---
+  static Future<void> showMedicineReminderNow({
+    required String medicineName,
+    required String dosage,
+  }) async {
+    const androidDetails = AndroidNotificationDetails(
+      'medicine_reminders_v2', // Match channel ID
+      'Medicine Reminders (Alarm)',
+      channelDescription: 'High priority medicine alarms',
+      importance: Importance.max,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+      enableVibration: true,
+      playSound: true,
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      category: AndroidNotificationCategory.alarm,
+      fullScreenIntent: true,
+    );
+
+    await _notificationsPlugin.show(
+      DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      '💊 Medicine Reminder: $medicineName',
+      'Time to take $dosage of $medicineName',
+      const NotificationDetails(android: androidDetails),
+    );
+  }
+
+  // --- Cancel by ID ---
+  static Future<void> cancel(int id) async {
+    await _notificationsPlugin.cancel(id);
   }
 
   static Future<void> _scheduleSingle(

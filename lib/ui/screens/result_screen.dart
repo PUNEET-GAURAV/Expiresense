@@ -57,7 +57,7 @@ class _ResultScreenState extends State<ResultScreen> {
         return;
       }
 
-      // Parse expiry date
+      // Parse expiry date AND MRP
       final dateResult = DateParserUtil.parseExpiryDate(text);
       
       setState(() {
@@ -65,6 +65,11 @@ class _ResultScreenState extends State<ResultScreen> {
         _detectedDate = dateResult.date;
         _confidence = dateResult.confidence;
         _isProcessing = false;
+        
+        // Auto-fill MRP if detected
+        if (dateResult.mrp != null) {
+          _priceController.text = dateResult.mrp!.toStringAsFixed(2);
+        }
         
         if (_detectedDate == null) {
           _error = 'Could not detect expiry date. Please enter manually.';

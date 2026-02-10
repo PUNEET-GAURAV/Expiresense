@@ -19,6 +19,7 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final daysUntilExpiry = product.daysUntilExpiry;
     final isExpired = product.isExpired;
     final isExpiringSoon = product.isExpiringSoon;
@@ -28,10 +29,10 @@ class ProductCard extends StatelessWidget {
 
     if (isExpired) {
       statusColor = const Color(0xFFEF4444); // Red 500
-      statusText = 'Expired';
+      statusText = 'EXPIRED';
     } else if (isExpiringSoon) {
-      statusColor = const Color(0xFFF59E0B); // Amber 500
-      statusText = daysUntilExpiry == 0 ? 'Expires today' : 'Expires in $daysUntilExpiry d';
+      statusColor = const Color(0xFFEF4444); // Red for expiring soon too!
+      statusText = daysUntilExpiry == 0 ? '⚠️ Expires TODAY!' : '⚠️ Expires in $daysUntilExpiry days';
     } else {
       statusColor = const Color(0xFF10B981); // Emerald 500
       statusText = '$daysUntilExpiry days left';
@@ -40,15 +41,18 @@ class ProductCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: statusColor.withOpacity(0.08),
+            color: statusColor.withOpacity(0.15),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
+        border: (isExpired || isExpiringSoon) 
+            ? Border.all(color: statusColor.withOpacity(0.5), width: 2)
+            : null,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -67,14 +71,14 @@ class ProductCard extends StatelessWidget {
                     height: 70,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: statusColor.withOpacity(0.3), width: 2),
+                      border: Border.all(color: statusColor.withOpacity(0.5), width: 2),
                       image: product.imagePath != null && File(product.imagePath!).existsSync()
                           ? DecorationImage(
                               image: FileImage(File(product.imagePath!)),
                               fit: BoxFit.cover,
                             )
                           : null,
-                      color: const Color(0xFFF1F5F9),
+                      color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
                     ),
                     child: product.imagePath == null || !File(product.imagePath!).existsSync()
                         ? Icon(Icons.image_not_supported_rounded, color: Colors.grey[400])
@@ -90,21 +94,24 @@ class ProductCard extends StatelessWidget {
                     children: [
                       Text(
                         product.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1E293B),
+                          color: isDark ? Colors.white : const Color(0xFF1E293B),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Expires: ${DateFormat('MMM dd').format(product.expiryDate)}',
+                        'Expires: ${DateFormat('MMM dd, yyyy').format(product.expiryDate)}',
                         style: TextStyle(
                           fontSize: 13,
-                          color: const Color(0xFF64748B),
-                          fontWeight: FontWeight.w500,
+                          // RED color for expiring/expired items
+                          color: (isExpired || isExpiringSoon) 
+                              ? const Color(0xFFEF4444) // RED
+                              : (isDark ? Colors.white60 : const Color(0xFF64748B)),
+                          fontWeight: (isExpired || isExpiringSoon) ? FontWeight.bold : FontWeight.w500,
                         ),
                       ),
                        const SizedBox(height: 6),
@@ -112,7 +119,7 @@ class ProductCard extends StatelessWidget {
                        Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: statusColor.withOpacity(0.1),
+                          color: statusColor.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -133,10 +140,10 @@ class ProductCard extends StatelessWidget {
                   const Icon(Icons.check_circle, color: Color(0xFF10B981))
                 else
                   IconButton(
-                    icon: const Icon(Icons.check_circle_outline, color: Color(0xFFCBD5E1)),
+                    icon: Icon(Icons.check_circle_outline, color: isDark ? Colors.white24 : const Color(0xFFCBD5E1)),
                     onPressed: onConsume,
                   ),
-                Icon(Icons.chevron_right_rounded, color: Colors.grey[300]),
+                Icon(Icons.chevron_right_rounded, color: isDark ? Colors.white24 : Colors.grey[300]),
               ],
             ),
           ),

@@ -6,8 +6,13 @@ import 'package:expscanner/data/repositories/auth_repository.dart';
 import 'package:expscanner/ui/screens/category_detail_screen.dart';
 import 'package:expscanner/ui/screens/food_dashboard_screen.dart';
 import 'dart:io';
+import 'package:expscanner/data/repositories/theme_repository.dart';
 import 'package:expscanner/ui/screens/profile_screen.dart';
 import 'package:expscanner/ui/screens/barcode_scanner_screen.dart';
+import 'package:expscanner/ui/screens/settings_screen.dart';
+import 'package:expscanner/ui/screens/ai_assistant_screen.dart';
+import 'package:expscanner/ui/screens/product_form_screen.dart';
+import 'package:expscanner/ui/screens/history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -50,6 +55,82 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+      // Floating Action Buttons
+      floatingActionButton: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          // Manual Entry Button (Square + Icon)
+          FloatingActionButton(
+            heroTag: 'manual_entry',
+            onPressed: () {
+              // Show category selection dialog
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Add Product Manually'),
+                  content: const Text('Select product category:'),
+                  actions: [
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const ProductFormScreen(category: 'grocery'),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.shopping_basket, color: Color(0xFF10B981)),
+                      label: const Text('Grocery', style: TextStyle(color: Color(0xFF10B981))),
+                    ),
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const ProductFormScreen(category: 'household'),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.clean_hands, color: Color(0xFF6366F1)),
+                      label: const Text('Household', style: TextStyle(color: Color(0xFF6366F1))),
+                    ),
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const ProductFormScreen(category: 'medicine'),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.medication, color: Color(0xFFEC4899)),
+                      label: const Text('Medicine', style: TextStyle(color: Color(0xFFEC4899))),
+                    ),
+                  ],
+                ),
+              );
+            },
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(Icons.add, color: Color(0xFF6366F1), size: 32),
+          ),
+          const SizedBox(height: 16),
+          // AI Chef Button
+          FloatingActionButton.extended(
+            heroTag: 'ai_chef',
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AIAssistantScreen())),
+            backgroundColor: const Color(0xFF10B981),
+            icon: const Icon(Icons.psychology, color: Colors.white),
+            label: const Text('AI Chef', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
     );
   }
 
@@ -76,34 +157,49 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const ProfileScreen()),
-                  );
-                },
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4)),
-                    ],
+               Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                    icon: Icon(Icons.settings, color: Theme.of(context).colorScheme.primary),
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: user?.profilePicturePath != null
-                        ? (user!.profilePicturePath!.startsWith('http')
-                            ? Image.network(user.profilePicturePath!, fit: BoxFit.cover)
-                            : Image.file(File(user.profilePicturePath!), fit: BoxFit.cover))
-                        : Container(
-                            color: const Color(0xFF6366F1).withOpacity(0.1),
-                            child: const Icon(Icons.person, color: Color(0xFF6366F1)),
-                          ),
+                  IconButton(
+                    onPressed: () => context.read<ThemeRepository>().toggleTheme(),
+                    icon: Icon(
+                      context.watch<ThemeRepository>().isDarkMode ? Icons.light_mode : Icons.dark_mode,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
-                ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const ProfileScreen()),
+                      );
+                    },
+                    child: Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4)),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: user?.profilePicturePath != null
+                            ? (user!.profilePicturePath!.startsWith('http')
+                                ? Image.network(user.profilePicturePath!, fit: BoxFit.cover)
+                                : Image.file(File(user.profilePicturePath!), fit: BoxFit.cover))
+                            : Container(
+                                color: const Color(0xFF6366F1).withOpacity(0.1),
+                                child: const Icon(Icons.person, color: Color(0xFF6366F1)),
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -119,17 +215,10 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 16),
-          const Text(
-            'Quick Scan',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
-          ),
-          const SizedBox(height: 16),
-          _buildScannerCard(context),
-          const SizedBox(height: 32),
+           const SizedBox(height: 16),
           const Text(
             'Product Categories',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           _buildCategoryCard(
@@ -167,7 +256,17 @@ class _HomeScreenState extends State<HomeScreen> {
             color: const Color(0xFF10B981),
             category: 'food_dashboard',
           ),
+          const SizedBox(height: 16),
+          _buildCategoryCard(
+            context,
+            title: 'History & Reports',
+            subtitle: 'View Consumed & Expired items',
+            icon: Icons.history_edu_rounded,
+            color: const Color(0xFF3B82F6),
+            category: 'history',
+          ),
           const SizedBox(height: 32),
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -366,6 +465,11 @@ class _HomeScreenState extends State<HomeScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const FoodDashboardScreen()),
+              );
+            } else if (category == 'history') {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const HistoryScreen()),
               );
             } else {
               Navigator.push(

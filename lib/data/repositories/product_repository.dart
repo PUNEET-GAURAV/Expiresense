@@ -21,9 +21,14 @@ class ProductRepository extends ChangeNotifier {
     return sorted;
   }
 
-  // Get expired products
+  // Get expired products (not consumed)
   List<Product> get expiredProducts {
-    return _products.where((p) => p.isExpired).toList();
+    return _products.where((p) => p.isExpired && !p.isConsumed).toList();
+  }
+
+  // Get consumed products
+  List<Product> get consumedProducts {
+    return _products.where((p) => p.isConsumed).toList();
   }
 
   // Get products expiring soon

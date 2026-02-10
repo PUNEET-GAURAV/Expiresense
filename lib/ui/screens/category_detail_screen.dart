@@ -5,10 +5,13 @@ import 'package:expscanner/ui/screens/camera_screen.dart';
 import 'package:expscanner/data/models/product.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
-import 'package:expscanner/utils/image_cropper_util.dart'; // Import cropper util
+import 'package:expscanner/utils/image_cropper_util.dart';
 import 'package:expscanner/ui/screens/barcode_scanner_screen.dart';
 import 'package:expscanner/ui/screens/product_detail_screen.dart';
 import 'package:expscanner/ui/widgets/product_card.dart';
+import 'package:expscanner/ui/screens/ai_photo_scanner_screen.dart';
+import 'package:expscanner/ui/screens/integrated_scanner_screen.dart';
+import 'package:expscanner/ui/screens/medicine_schedule_screen.dart';
 
 class CategoryDetailScreen extends StatefulWidget {
   final String title;
@@ -140,40 +143,120 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
                     children: [
-                      // 1. Barcode Scanner (For Name & Image)
-                      ElevatedButton.icon(
-                        onPressed: () => Navigator.push(
-                          context, 
-                          MaterialPageRoute(builder: (context) => BarcodeScannerScreen(category: widget.category))
+                      // AI Photo Scanner for Grocery (Vegetables)
+                      if (widget.category == 'grocery')
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: ElevatedButton.icon(
+                            onPressed: () => Navigator.push(
+                              context, 
+                              MaterialPageRoute(builder: (context) => AIPhotoScannerScreen(category: widget.category))
+                            ),
+                            icon: const Icon(Icons.psychology),
+                            label: const Text('🤖 AI Scan (Vegetables/Fruits)'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF10B981),
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(double.infinity, 54),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            ),
+                          ),
                         ),
-                        icon: const Icon(Icons.qr_code_scanner_rounded),
-                        label: const Text('Scan Product Barcode'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF6366F1), // Indigo
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(double.infinity, 54),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      
+                      // Medicine Schedule Button
+                      if (widget.category == 'medicine')
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: ElevatedButton.icon(
+                            onPressed: () => Navigator.push(
+                              context, 
+                              MaterialPageRoute(builder: (context) => const MedicineScheduleScreen())
+                            ),
+                            icon: const Icon(Icons.alarm),
+                            label: const Text('💊 Medicine Schedule & Reminders'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFEC4899),
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(double.infinity, 54),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      // 2. Expiry Label Scanner (Direct OCR)
-                      OutlinedButton.icon(
-                        onPressed: () => Navigator.push(
-                          context, 
-                          MaterialPageRoute(builder: (context) => CameraScreen(category: widget.category))
+
+                      // AI Medicine Scan
+                      if (widget.category == 'medicine') 
+                         Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: ElevatedButton.icon(
+                            onPressed: () => Navigator.push(
+                              context, 
+                              MaterialPageRoute(builder: (context) => const AIPhotoScannerScreen(category: 'medicine'))
+                            ),
+                            icon: const Icon(Icons.document_scanner),
+                            label: const Text('🔍 Identify Medicine (Use & Warnings)'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF8B5CF6),
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(double.infinity, 54),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            ),
+                          ),
                         ),
-                        icon: const Icon(Icons.document_scanner_outlined),
-                        label: const Text('Scan Expiry Date Label'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: widget.color,
-                          side: BorderSide(color: widget.color, width: 2),
-                          minimumSize: const Size(double.infinity, 54),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      
+                      // Unified Scanner Button (Barcode -> Expiry)
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF6366F1).withOpacity(0.3),
+                              blurRadius: 12,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: ElevatedButton.icon(
+                          onPressed: () => Navigator.push(
+                            context, 
+                            MaterialPageRoute(builder: (context) => IntegratedScannerScreen(category: widget.category))
+                          ),
+                          icon: const Icon(Icons.qr_code_scanner_rounded, size: 28),
+                          label: const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Scan Product',
+                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                ),
+                                Text(
+                                  'Barcode + Expiry Date',
+                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: Colors.white70),
+                                ),
+                              ],
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            foregroundColor: Colors.white,
+                            shadowColor: Colors.transparent,
+                            minimumSize: const Size(double.infinity, 80),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                            elevation: 0,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
+
               
               Expanded(
                 child: products.isEmpty 

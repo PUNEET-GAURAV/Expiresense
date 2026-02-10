@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:expscanner/data/repositories/food_donation_repository.dart';
 import 'package:expscanner/data/repositories/auth_repository.dart';
+import 'package:expscanner/data/repositories/product_repository.dart';
 import 'package:expscanner/ui/screens/add_food_donation_screen.dart';
 import 'package:expscanner/ui/screens/ngo_list_screen.dart';
 import 'package:expscanner/data/models/food_donation.dart';
+import 'package:expscanner/services/ai_service.dart';
 import 'package:intl/intl.dart';
 
 class FoodDashboardScreen extends StatefulWidget {
@@ -15,35 +17,60 @@ class FoodDashboardScreen extends StatefulWidget {
 }
 
 class _FoodDashboardScreenState extends State<FoodDashboardScreen> {
+  String? _aiTip;
+  bool _isLoadingTip = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<FoodDonationRepository>().loadDonations();
       context.read<FoodDonationRepository>().loadNGOs();
+      _loadAITip();
     });
+  }
+
+  Future<void> _loadAITip() async {
+    setState(() => _isLoadingTip = true);
+    
+    final products = context.read<ProductRepository>().products;
+    final expiringItems = products
+        .where((p) => p.daysUntilExpiry <= 3 && p.daysUntilExpiry >= 0)
+        .map((p) => p.name)
+        .toList();
+    
+    final tip = await AIService.getFoodWasteTips(expiringItems);
+    
+    if (mounted) {
+      setState(() {
+        _aiTip = tip;
+        _isLoadingTip = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Scaffold(
+      backgroundColor: isDark ? const Color(0xFF0F172A) : null,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              const Color(0xFF10B981).withOpacity(0.1),
-              const Color(0xFF6366F1).withOpacity(0.05),
-            ],
+            colors: isDark
+                ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
+                : [const Color(0xFF10B981).withOpacity(0.1), const Color(0xFF6366F1).withOpacity(0.05)],
           ),
         ),
         child: SafeArea(
           child: Column(
             children: [
-              _buildHeader(context),
+              _buildHeader(context, isDark),
               Expanded(
-                child: _buildBody(context),
+                child: _buildBody(context, isDark),
               ),
             ],
           ),
@@ -56,18 +83,23 @@ class _FoodDashboardScreenState extends State<FoodDashboardScreen> {
             MaterialPageRoute(builder: (context) => const AddFoodDonationScreen()),
           );
         },
-        icon: const Icon(Icons.add),
-        label: const Text('Donate Food'),
+        icon: const Icon(Icons.add, color: Colors.white),
+        label: const Text('Donate Food', style: TextStyle(color: Colors.white)),
         backgroundColor: const Color(0xFF10B981),
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, bool isDark) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(28, 32, 28, 16),
       child: Row(
         children: [
+          IconButton(
+            icon: Icon(Icons.arrow_back_ios, color: isDark ? Colors.white : Colors.black),
+            onPressed: () => Navigator.pop(context),
+          ),
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -83,12 +115,16 @@ class _FoodDashboardScreenState extends State<FoodDashboardScreen> {
               children: [
                 Text(
                   'Food Dashboard',
-                  style: Theme.of(context).textTheme.headlineMedium,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : const Color(0xFF1E293B),
+                  ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Share food, reduce waste',
-                  style: TextStyle(color: Color(0xFF475569), fontSize: 14),
+                Text(
+                  'AI-Powered Food Sharing',
+                  style: TextStyle(color: isDark ? Colors.white60 : const Color(0xFF475569), fontSize: 14),
                 ),
               ],
             ),
@@ -100,389 +136,383 @@ class _FoodDashboardScreenState extends State<FoodDashboardScreen> {
                 MaterialPageRoute(builder: (context) => const NGOListScreen()),
               );
             },
-            icon: const Icon(Icons.location_on),
-            color: const Color(0xFF6366F1),
+            icon: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEC4899).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.people, color: Color(0xFFEC4899)),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context) {
+  Widget _buildBody(BuildContext context, bool isDark) {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // AI Tip Card
+          _buildAITipCard(isDark),
+          
+          const SizedBox(height: 24),
+          
+          // Stats Section
+          _buildStatsSection(isDark),
+          
+          const SizedBox(height: 24),
+          
+          // Quick Actions
+          Text(
+            'Quick Actions',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : const Color(0xFF1E293B),
+            ),
+          ),
           const SizedBox(height: 16),
-          _buildStatsCards(),
-          const SizedBox(height: 32),
+          
+          Row(
+            children: [
+              Expanded(child: _buildActionCard('🍳 Get Recipes', 'Use expiring items', const Color(0xFF6366F1), isDark, _showRecipes)),
+              const SizedBox(width: 12),
+              Expanded(child: _buildActionCard('🏢 View NGOs', 'Find donation centers', const Color(0xFFEC4899), isDark, () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const NGOListScreen()));
+              })),
+            ],
+          ),
+          
+          const SizedBox(height: 24),
+          
+          // My Donations Section
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'My Donations',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : const Color(0xFF1E293B),
+                ),
               ),
               Consumer<FoodDonationRepository>(
-                builder: (context, repo, _) {
-                  final auth = context.watch<AuthRepository>();
-                  final userId = auth.userProfile?.id ?? '';
-                  final count = repo.getUserDonations(userId).length;
-                  return CircleAvatar(
-                    radius: 12,
-                    backgroundColor: const Color(0xFF10B981).withOpacity(0.1),
-                    child: Text(
-                      count.toString(),
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF10B981), fontWeight: FontWeight.bold),
-                    ),
-                  );
-                },
+                builder: (context, repo, _) => CircleAvatar(
+                  radius: 12,
+                  backgroundColor: const Color(0xFF10B981).withOpacity(0.1),
+                  child: Text(
+                    repo.donations.length.toString(),
+                    style: const TextStyle(fontSize: 12, color: Color(0xFF10B981), fontWeight: FontWeight.bold),
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Consumer<AuthRepository>(
-            builder: (context, auth, _) {
-              final userId = auth.userProfile?.id ?? '';
-              return Consumer<FoodDonationRepository>(
-                builder: (context, repo, _) {
-                  final donations = repo.getUserDonations(userId);
-                  
-                  if (repo.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  
-                  if (donations.isEmpty) {
-                    return _buildEmptyState();
-                  }
-                  
-                  return Column(
-                    children: donations.map((donation) => _buildDonationCard(donation, context)).toList(),
-                  );
+          
+          Consumer<FoodDonationRepository>(
+            builder: (context, repo, _) {
+              if (repo.isLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              
+              if (repo.donations.isEmpty) {
+                return _buildEmptyState(isDark);
+              }
+              
+              return ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: repo.donations.length,
+                itemBuilder: (context, index) {
+                  return _buildDonationCard(repo.donations[index], isDark);
                 },
               );
             },
           ),
-          const SizedBox(height: 24),
+          
+          const SizedBox(height: 100),
         ],
       ),
     );
   }
 
-  Widget _buildStatsCards() {
-    return Consumer<AuthRepository>(
-      builder: (context, auth, _) {
-        final userId = auth.userProfile?.id ?? '';
-        return Consumer<FoodDonationRepository>(
-          builder: (context, repo, _) {
-            final userDonations = repo.getUserDonations(userId);
-            final availableCount = userDonations.where((d) => d.status == 'available').length;
-            final donatedCount = userDonations.where((d) => d.status == 'donated').length;
-            final ngoCount = repo.ngos.length;
+  Widget _buildAITipCard(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF6366F1).withOpacity(0.3),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.psychology, color: Colors.white, size: 24),
+              ),
+              const SizedBox(width: 12),
+              const Text(
+                'AI Food Waste Tips',
+                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const Spacer(),
+              IconButton(
+                icon: const Icon(Icons.refresh, color: Colors.white70),
+                onPressed: _loadAITip,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (_isLoadingTip)
+            const Center(child: CircularProgressIndicator(color: Colors.white))
+          else
+            Text(
+              _aiTip ?? '♻️ Reduce food waste by planning meals ahead and storing items properly!',
+              style: const TextStyle(color: Colors.white, height: 1.5),
+              maxLines: 6,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      ),
+    );
+  }
 
-            return Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
-                    'Available',
-                    availableCount.toString(),
-                    Icons.restaurant,
-                    const Color(0xFF10B981),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildStatCard(
-                    'Donated',
-                    donatedCount.toString(),
-                    Icons.check_circle,
-                    const Color(0xFF6366F1),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildStatCard(
-                    'NGOs',
-                    ngoCount.toString(),
-                    Icons.group,
-                    const Color(0xFFEC4899),
-                  ),
-                ),
-              ],
-            );
-          },
+  Widget _buildStatsSection(bool isDark) {
+    return Consumer<FoodDonationRepository>(
+      builder: (context, repo, _) {
+        final donated = repo.donatedItems.length;
+        final available = repo.availableDonations.length;
+        
+        return Row(
+          children: [
+            Expanded(child: _buildStatCard('$donated', 'Donated', Icons.check_circle, const Color(0xFF10B981), isDark)),
+            const SizedBox(width: 12),
+            Expanded(child: _buildStatCard('$available', 'Available', Icons.pending, const Color(0xFF6366F1), isDark)),
+            const SizedBox(width: 12),
+            Expanded(child: _buildStatCard('${repo.ngos.length}', 'NGOs', Icons.people, const Color(0xFFEC4899), isDark)),
+          ],
         );
       },
     );
   }
 
-  Widget _buildStatCard(String label, String value, IconData icon, Color color) {
+  Widget _buildStatCard(String value, String label, IconData icon, Color color, bool isDark) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(
-            color: color.withOpacity(0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10),
         ],
       ),
       child: Column(
         children: [
           Icon(icon, color: color, size: 28),
           const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: color),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-          ),
+          Text(value, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: isDark ? Colors.white : const Color(0xFF1E293B))),
+          Text(label, style: TextStyle(fontSize: 12, color: isDark ? Colors.white60 : Colors.grey)),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyState() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(40),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            Icons.restaurant_menu,
-            size: 64,
-            color: Colors.grey.withOpacity(0.3),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'No donations yet',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Start sharing your extra food with those in need',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDonationCard(FoodDonation donation, BuildContext context) {
-    final statusColor = donation.status == 'available'
-        ? const Color(0xFF10B981)
-        : donation.status == 'donated'
-            ? const Color(0xFF6366F1)
-            : Colors.orange;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            _showDonationDetails(donation);
-          },
-          borderRadius: BorderRadius.circular(24),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            donation.foodName,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E293B),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${donation.quantity} ${donation.unit}',
-                            style: const TextStyle(color: Color(0xFF64748B)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        donation.status.toUpperCase(),
-                        style: TextStyle(
-                          color: statusColor,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  donation.description,
-                  style: const TextStyle(color: Color(0xFF475569)),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
-                    const SizedBox(width: 4),
-                    Text(
-                      DateFormat('MMM d, y').format(donation.availableDate),
-                      style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                    ),
-                    const Spacer(),
-                    if (donation.ngoName != null)
-                      Row(
-                        children: [
-                          Icon(Icons.group, size: 16, color: Colors.grey[600]),
-                          const SizedBox(width: 4),
-                          Text(
-                            donation.ngoName!,
-                            style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showDonationDetails(FoodDonation donation) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+  Widget _buildActionCard(String title, String subtitle, Color color, bool isDark, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withOpacity(0.3)),
         ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              donation.foodName,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${donation.quantity} ${donation.unit}',
-              style: const TextStyle(fontSize: 16, color: Color(0xFF64748B)),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Description',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              donation.description,
-              style: const TextStyle(fontSize: 16),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                const Icon(Icons.location_on, color: Color(0xFF6366F1)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    donation.address,
-                    style: const TextStyle(fontSize: 14),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                const Icon(Icons.calendar_today, color: Color(0xFF6366F1)),
-                const SizedBox(width: 8),
-                Text(
-                  'Available: ${DateFormat('MMMM d, y').format(donation.availableDate)}',
-                  style: const TextStyle(fontSize: 14),
-                ),
-              ],
-            ),
-            if (donation.status == 'available') ...[
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        context.read<FoodDonationRepository>().deleteDonation(donation.id!);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text('Delete'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            const SizedBox(height: 24),
+            Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: isDark ? Colors.white : const Color(0xFF1E293B))),
+            const SizedBox(height: 4),
+            Text(subtitle, style: TextStyle(fontSize: 12, color: isDark ? Colors.white60 : Colors.grey)),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildEmptyState(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.volunteer_activism, size: 64, color: Colors.grey.withOpacity(0.3)),
+          const SizedBox(height: 16),
+          Text(
+            'No donations yet',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: isDark ? Colors.white : const Color(0xFF1E293B)),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Start by donating surplus food to help reduce waste',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: isDark ? Colors.white60 : Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDonationCard(FoodDonation donation, bool isDark) {
+    final statusColor = donation.status == 'donated' 
+        ? const Color(0xFF10B981) 
+        : const Color(0xFF6366F1);
+    
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: statusColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              donation.status == 'donated' ? Icons.check_circle : Icons.pending,
+              color: statusColor,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  donation.foodName,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : const Color(0xFF1E293B),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${donation.quantity} ${donation.unit}',
+                  style: TextStyle(fontSize: 12, color: isDark ? Colors.white60 : Colors.grey),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: statusColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              donation.status.toUpperCase(),
+              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: statusColor),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showRecipes() async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    );
+
+    final products = context.read<ProductRepository>().products;
+    final expiringItems = products
+        .where((p) => p.daysUntilExpiry <= 5 && p.daysUntilExpiry >= 0)
+        .map((p) => p.name)
+        .toList();
+
+    final recipes = await AIService.getRecipeSuggestions(expiringItems);
+
+    if (mounted) {
+      Navigator.pop(context);
+      
+      showModalBottomSheet(
+        context: context,
+        backgroundColor: Colors.transparent,
+        isScrollControlled: true,
+        builder: (context) => Container(
+          height: MediaQuery.of(context).size.height * 0.7,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark 
+                ? const Color(0xFF1E293B) 
+                : Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Row(
+                children: [
+                  Icon(Icons.restaurant, color: Color(0xFF6366F1)),
+                  SizedBox(width: 12),
+                  Text('AI Recipe Suggestions', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Text(recipes, style: const TextStyle(height: 1.6)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
   }
 }

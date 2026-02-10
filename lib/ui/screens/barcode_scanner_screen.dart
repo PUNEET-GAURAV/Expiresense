@@ -48,12 +48,16 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
 
     _controller = CameraController(
       cameras.first,
-      ResolutionPreset.high,
+      ResolutionPreset.veryHigh, // ⬆️ UPGRADED: Better resolution for accurate scanning
       enableAudio: false,
+      imageFormatGroup: ImageFormatGroup.nv21, // Optimal for Android ML Kit
     );
 
     try {
       await _controller!.initialize();
+      // Set focus mode to continuous for better barcode detection
+      await _controller!.setFocusMode(FocusMode.auto);
+      
       if (mounted) {
         setState(() {
           _isInitialized = true;
@@ -138,22 +142,96 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
             ? CameraPreview(_controller!) 
             : const Center(child: CircularProgressIndicator()),
           
-          // Scanning HUD
+          // Scanning HUD - LARGER for easier alignment
           Center(
             child: Container(
-              width: 280,
-              height: 200,
+              width: 320, // ⬆️ LARGER scanning area (was 280)
+              height: 220, // ⬆️ TALLER for vertical barcodes (was 200)
               decoration: BoxDecoration(
-                border: Border.all(color: Colors.blueAccent, width: 2),
-                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.greenAccent, width: 3), // Green = barcode
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.greenAccent.withOpacity(0.3),
+                    blurRadius: 20,
+                    spreadRadius: 2,
+                  ),
+                ],
               ),
               child: Stack(
                 children: [
+                  // Animated scanning line
                   Center(
                     child: Container(
-                      width: 240,
-                      height: 1,
-                      color: Colors.blueAccent.withOpacity(0.5),
+                      width: 280,
+                      height: 2,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.transparent,
+                            Colors.greenAccent,
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  
+                  // Corner markers for better alignment
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          top: BorderSide(color: Colors.greenAccent, width: 4),
+                          left: BorderSide(color: Colors.greenAccent, width: 4),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          top: BorderSide(color: Colors.greenAccent, width: 4),
+                          right: BorderSide(color: Colors.greenAccent, width: 4),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 8,
+                    left: 8,
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: Colors.greenAccent, width: 4),
+                          left: BorderSide(color: Colors.greenAccent, width: 4),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 8,
+                    right: 8,
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: Colors.greenAccent, width: 4),
+                          right: BorderSide(color: Colors.greenAccent, width: 4),
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -162,17 +240,23 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
           ),
           
           const Positioned(
-            bottom: 80,
+            bottom: 100,
             left: 0,
             right: 0,
             child: Center(
               child: Column(
                 children: [
-                  Icon(Icons.barcode_reader, color: Colors.white, size: 48),
+                  Icon(Icons.qr_code_scanner, color: Colors.white, size: 56),
                   SizedBox(height: 16),
                   Text(
-                    'Position the barcode within the box',
-                    style: TextStyle(color: Colors.white, fontSize: 16),
+                    'Position the barcode within the frame',
+                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Hold steady for automatic detection',
+                    style: TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                 ],
               ),

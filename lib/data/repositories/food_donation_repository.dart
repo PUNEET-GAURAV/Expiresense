@@ -48,9 +48,35 @@ class FoodDonationRepository extends ChangeNotifier {
   Future<void> loadNGOs() async {
     try {
       _ngos = await _db.getAllNGOs();
+      // If no NGOs found, try to insert sample NGOs
+      if (_ngos.isEmpty) {
+        await _db.insertSampleNGOsPublic();
+        _ngos = await _db.getAllNGOs();
+      }
       notifyListeners();
     } catch (e) {
       debugPrint('Error loading NGOs: $e');
+    }
+  }
+
+  // Force refresh NGOs (for live fetch)
+  Future<void> refreshNGOs() async {
+    _isLoading = true;
+    notifyListeners();
+    
+    try {
+      // Simulate fetching from API
+      await Future.delayed(const Duration(milliseconds: 500));
+      _ngos = await _db.getAllNGOs();
+      if (_ngos.isEmpty) {
+        await _db.insertSampleNGOsPublic();
+        _ngos = await _db.getAllNGOs();
+      }
+    } catch (e) {
+      debugPrint('Error refreshing NGOs: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 

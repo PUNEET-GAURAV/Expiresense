@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:expscanner/data/repositories/food_donation_repository.dart';
 import 'package:expscanner/data/models/ngo.dart';
+import 'package:expscanner/ui/screens/ngo_map_screen.dart';
 
 class NGOListScreen extends StatefulWidget {
   const NGOListScreen({super.key});
@@ -26,6 +27,13 @@ class _NGOListScreenState extends State<NGOListScreen> {
         title: const Text('Nearby NGOs'),
         backgroundColor: Colors.transparent,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.map, color: Color(0xFF6366F1)),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NGOMapScreen())),
+            tooltip: 'View on Map',
+          ),
+        ],
       ),
       body: Container(
         decoration: BoxDecoration(
@@ -442,12 +450,11 @@ class _NGOListScreenState extends State<NGOListScreen> {
       ),
     );
 
-    // Simulate network delay
-    await Future.delayed(const Duration(seconds: 2));
+    // Use the refresh method
+    await context.read<FoodDonationRepository>().refreshNGOs();
 
     if (mounted) {
       Navigator.pop(context);
-      context.read<FoodDonationRepository>().loadNGOs();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Row(
